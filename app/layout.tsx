@@ -1,9 +1,10 @@
 import { cookies } from 'next/headers';
+import '../src/index.css';
 import { languageForCookie } from '../src/utils/routes';
 import { notoSans, notoSansDevanagari } from './fonts';
 
-// The one root layout. It only owns <html> and <body>: the public site adds its shell in (public)/layout.tsx
-// and the staff console has its own layout in (admin)/layout.tsx.
+// The one root layout. It only owns <html> and <body>: the public site adds its shell in (public)/layout.tsx,
+// the staff console has its own layout in (admin)/layout.tsx, and HRSHRAM has its layout in (hrms)/layout.tsx.
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = languageForCookie((await cookies()).get('hj_language')?.value);
   return (

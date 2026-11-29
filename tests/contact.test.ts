@@ -31,7 +31,7 @@ describe('public contact details', () => {
     vi.stubEnv('VITE_GRIEVANCE_EMAIL', 'old@shramkart.example');
     vi.stubEnv('VITE_HELPLINE', 'old-helpline');
     vi.stubEnv('NEXT_PUBLIC_HELPLINE', 'new-helpline');
-    const { default: config } = await import('../next.config.ts');
+    const { default: config } = await import('../next.config.mjs');
     expect(config.env).toMatchObject({
       NEXT_PUBLIC_GRIEVANCE_EMAIL: 'old@shramkart.example',
       NEXT_PUBLIC_HELPLINE: 'new-helpline',

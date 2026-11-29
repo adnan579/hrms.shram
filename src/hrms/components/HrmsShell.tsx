@@ -32,10 +32,24 @@ export function HrmsShell({
   const pathname = usePathname();
   const { tenant, session, activeEmployeesCount, t } = useHrms();
 
+  const normalizedPath =
+    !pathname || pathname === '/'
+      ? '/hrms'
+      : pathname.startsWith('/hrms')
+        ? pathname
+        : `/hrms${pathname}`;
+
   const isDaylight =
     surface === 'daylight' ||
-    pathname?.startsWith('/hrms/kiosk') ||
-    pathname?.startsWith('/hrms/ess');
+    normalizedPath.startsWith('/hrms/kiosk') ||
+    normalizedPath.startsWith('/hrms/ess');
+
+  const marketplacePortalHref =
+    typeof window !== 'undefined' &&
+    (window.location.hostname.startsWith('hrms.') ||
+      window.location.hostname.startsWith('hrms-'))
+      ? `${window.location.protocol}//${window.location.hostname.replace(/^hrms[.-]/, '')}/employers/dashboard`
+      : '/employers/dashboard';
 
   const navItems = [
     { href: '/hrms', label: t.navOverview, icon: LayoutDashboard },
@@ -82,7 +96,7 @@ export function HrmsShell({
                 <Link
                   href="/hrms/kiosk"
                   className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                    pathname?.startsWith('/hrms/kiosk')
+                    normalizedPath.startsWith('/hrms/kiosk')
                       ? 'bg-[#D97706] text-white'
                       : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                   }`}
@@ -93,7 +107,7 @@ export function HrmsShell({
                 <Link
                   href="/hrms/ess"
                   className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                    pathname?.startsWith('/hrms/ess')
+                    normalizedPath.startsWith('/hrms/ess')
                       ? 'bg-[#0F172A] text-white'
                       : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                   }`}
@@ -138,13 +152,13 @@ export function HrmsShell({
               </div>
             </Link>
 
-            <Link
-              href="/employers/dashboard"
+            <a
+              href={marketplacePortalHref}
               className="hidden items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#0F172A] px-2.5 py-1.5 text-xs font-medium text-[#94A3B8] hover:border-slate-700 hover:text-white lg:inline-flex"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Shramkart Hiring Portal
-            </Link>
+            </a>
           </div>
 
           <SiteSwitcher />
@@ -158,8 +172,8 @@ export function HrmsShell({
                 const Icon = item.icon;
                 const active =
                   item.href === '/hrms'
-                    ? pathname === '/hrms'
-                    : pathname?.startsWith(item.href);
+                    ? normalizedPath === '/hrms'
+                    : normalizedPath.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}

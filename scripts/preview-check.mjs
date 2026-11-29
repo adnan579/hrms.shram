@@ -55,12 +55,16 @@ if (isHttps || csp) {
 }
 
 // Every page type has to pass the nonce check: a prerendered page would ship inline scripts the browser blocks.
-for (const path of ['/jobs', '/employers', '/admin']) {
+for (const path of ['/jobs', '/employers', '/admin', '/hrms']) {
   const r = await get(path);
+  const pageHtml = await r.text();
+  if (path === '/hrms') {
+    check('/hrms includes compiled CSS stylesheet', /rel="stylesheet"/.test(pageHtml));
+  }
   const pageCsp = r.headers.get('content-security-policy') ?? '';
   const pageNonce = /'nonce-([^']+)'/.exec(pageCsp)?.[1];
   if (!pageNonce) continue; // development servers send no strict policy
-  const inline = [...(await r.text()).matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>/gi)].map((m) => m[0]);
+  const inline = [...pageHtml.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>/gi)].map((m) => m[0]);
   const bare = inline.filter((tag) => !tag.includes(`nonce="${pageNonce}"`));
   check(`${path}: all ${inline.length} inline scripts carry the nonce`, bare.length === 0, `${bare.length} without, so the browser would block them`);
 }

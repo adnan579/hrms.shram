@@ -115,21 +115,6 @@ export function proxy(request: NextRequest) {
     if (pathname.startsWith('/api/')) {
       return guardApi(request, { 'x-hrshram-verified-host': '1' });
     }
-
-    // Rewrite clean paths on hrms.shramkart.com (e.g. /payroll -> /hrms/payroll)
-    if (!pathname.startsWith('/hrms')) {
-      const url = request.nextUrl.clone();
-      url.pathname = pathname === '/' ? '/hrms' : `/hrms${pathname}`;
-      const requestHeaders = new Headers(request.headers);
-      requestHeaders.set('x-hrshram-verified-host', '1');
-      const rewritten = NextResponse.rewrite(url, {
-        request: { headers: requestHeaders },
-      });
-      rewritten.headers.set('x-hrshram-verified-host', '1');
-      rewritten.headers.set('Cache-Control', 'no-store, private');
-      rewritten.headers.set('X-Robots-Tag', 'noindex, nofollow');
-      return rewritten;
-    }
   }
 
   // 2. On strict shramkart.com host: block /api/hrms/* and /hrms/* so HRSHRAM is isolated to hrms.shramkart.com
@@ -150,20 +135,35 @@ export function proxy(request: NextRequest) {
     );
   }
 
+  // Determine if a clean path on hrms.shramkart.com (e.g. / or /payroll) should rewrite to /hrms/*
+  const isStaticAssetPath =
+    pathname.startsWith('/_next/') || /\.[a-z0-9]+$/i.test(pathname);
+  let hrmsRewriteUrl: URL | null = null;
+  if (hrmsHost && !pathname.startsWith('/hrms') && !isStaticAssetPath) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === '/' ? '/hrms' : `/hrms${pathname}`;
+    hrmsRewriteUrl = url;
+  }
+
   const isAdmin =
     pathname === '/admin' ||
     pathname.startsWith('/admin/') ||
     pathname === '/hrms' ||
-    pathname.startsWith('/hrms/');
+    pathname.startsWith('/hrms/') ||
+    hrmsHost;
 
   if (process.env.NODE_ENV !== 'production') {
     const requestHeaders = new Headers(request.headers);
     if (isHrmsPath || hrmsHost) {
       requestHeaders.set('x-hrshram-verified-host', '1');
     }
-    const response = NextResponse.next({
-      request: { headers: requestHeaders },
-    });
+    const response = hrmsRewriteUrl
+      ? NextResponse.rewrite(hrmsRewriteUrl, {
+          request: { headers: requestHeaders },
+        })
+      : NextResponse.next({
+          request: { headers: requestHeaders },
+        });
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.headers.set(
       'Permissions-Policy',
@@ -172,6 +172,7 @@ export function proxy(request: NextRequest) {
     if (isHrmsPath || hrmsHost) {
       response.headers.set('x-hrshram-verified-host', '1');
       response.headers.set('Cache-Control', 'no-store, private');
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     } else if (isAdmin) {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
       response.headers.set('Cache-Control', 'no-store');
@@ -200,7 +201,11 @@ export function proxy(request: NextRequest) {
   if (isHrmsPath || hrmsHost) {
     requestHeaders.set('x-hrshram-verified-host', '1');
   }
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = hrmsRewriteUrl
+    ? NextResponse.rewrite(hrmsRewriteUrl, {
+        request: { headers: requestHeaders },
+      })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', policy);
   response.headers.set(
     'Strict-Transport-Security',
@@ -209,7 +214,9 @@ export function proxy(request: NextRequest) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(), payment=(self)',
+    isHrmsPath || hrmsHost
+      ? 'camera=(self), microphone=(), geolocation=(self), payment=(self)'
+      : 'camera=(), microphone=(), geolocation=(), payment=(self)',
   );
   if (isHrmsPath || hrmsHost) {
     response.headers.set('x-hrshram-verified-host', '1');
