@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev-postgres.mjs --next",
-    "build": "next build --webpack"
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "tsc --noEmit && node scripts/lint.mjs",
     "test": "vitest run",
