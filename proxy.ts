@@ -1,9 +1,30 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import {
+  buildPageMarkdown,
+  resolveSiteOrigin,
+} from './server/lib/agent-readiness';
+import {
   apiHeaders,
   isSameOrigin,
   MUTATING_METHODS,
 } from './server/lib/security-headers';
+
+const PUBLIC_MARKDOWN_PATHS = new Set([
+  '/',
+  '/about',
+  '/jobs',
+  '/employers',
+  '/privacy',
+  '/terms',
+]);
+
+function wantsMarkdown(request: NextRequest, pathname: string): boolean {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  const normalized = pathname.replace(/\/$/, '') || '/';
+  if (!PUBLIC_MARKDOWN_PATHS.has(normalized)) return false;
+  const accept = request.headers.get('accept') ?? '';
+  return /\btext\/(x-)?markdown\b/i.test(accept);
+}
 
 const MARKETPLACE_ONLY_PREFIXES = [
   '/admin',
@@ -57,7 +78,9 @@ function guardApi(
   request: NextRequest,
   extraHeaders?: Record<string, string>,
 ): NextResponse {
+  const isPublicMcp = request.nextUrl.pathname === '/api/mcp';
   if (
+    !isPublicMcp &&
     MUTATING_METHODS.has(request.method) &&
     !isSameOrigin(
       request.headers.get('origin'),
@@ -135,9 +158,29 @@ export function proxy(request: NextRequest) {
     );
   }
 
+  // 3. Content negotiation for AI agents requesting Markdown (Accept: text/markdown)
+  if (!hrmsHost && wantsMarkdown(request, pathname)) {
+    const baseUrl = resolveSiteOrigin(
+      hostHeader,
+      request.headers.get('x-forwarded-proto'),
+    );
+    const md = buildPageMarkdown(pathname, baseUrl);
+    return new NextResponse(md, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/markdown; charset=utf-8',
+        Vary: 'Accept',
+        'Cache-Control': 'public, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
   // Determine if a clean path on hrms.shramkart.com (e.g. / or /payroll) should rewrite to /hrms/*
   const isStaticAssetPath =
-    pathname.startsWith('/_next/') || /\.[a-z0-9]+$/i.test(pathname);
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/.well-known/') ||
+    /\.[a-z0-9]+$/i.test(pathname);
   let hrmsRewriteUrl: URL | null = null;
   if (hrmsHost && !pathname.startsWith('/hrms') && !isStaticAssetPath) {
     const url = request.nextUrl.clone();

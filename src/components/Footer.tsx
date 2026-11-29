@@ -28,6 +28,10 @@ export const Footer: React.FC<Props> = ({
   onOpenAuthModal,
 }) => {
   const t = makeT(currentLang);
+  const supportEmail = CONTACT.email || 'grievance@shramkart.com';
+  const supportHelpline = CONTACT.helpline || '+91-1800-120-7472';
+  const supportTelHref = `tel:${supportHelpline.replace(/[^+\d]/g, '')}`;
+
   return (
     <footer className="bg-slate-950 text-slate-400 text-xs border-t border-slate-800 pb-20 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
@@ -53,23 +57,44 @@ export const Footer: React.FC<Props> = ({
             </h2>
             <ul className="space-y-1.5">
               <li>
-                <button
-                  onClick={() => onSelectRole('about')}
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectRole('about');
+                  }}
                   className="hover:text-white transition-colors text-left"
                 >
                   {t('navAbout')}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onSelectRole('worker')}
+                <a
+                  href="/jobs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectRole('worker');
+                  }}
                   className="hover:text-white transition-colors text-left"
                 >
                   Browse Jobs Feed
-                </button>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/employers"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectRole('employer');
+                  }}
+                  className="hover:text-white transition-colors text-left"
+                >
+                  For Employers & Factories
+                </a>
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onOpenAuthModal('worker', 'register')}
                   className="hover:text-white transition-colors text-left"
                 >
@@ -78,6 +103,7 @@ export const Footer: React.FC<Props> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onOpenAuthModal('employer', 'register')}
                   className="hover:text-white transition-colors text-left"
                 >
@@ -86,6 +112,7 @@ export const Footer: React.FC<Props> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={onOpenCalculator}
                   className="hover:text-white transition-colors text-left"
                 >
@@ -94,6 +121,7 @@ export const Footer: React.FC<Props> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={onOpenNcvtSearch}
                   className="hover:text-white transition-colors text-left"
                 >
@@ -104,29 +132,46 @@ export const Footer: React.FC<Props> = ({
           </div>
 
           {/* Legal & Support */}
-          <div className="space-y-2">
+          <div id="contact" className="space-y-2">
             <h2 className="text-slate-200 font-bold uppercase tracking-wider text-[11px]">
-              Legal & Worker Support
+              Legal, Contact & Worker Support
             </h2>
             <ul className="space-y-1.5">
               <li>
-                <button
-                  onClick={() => onOpenLegalModal('privacy')}
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenLegalModal('privacy');
+                  }}
                   className="text-slate-300 hover:text-white font-semibold transition-colors text-left"
                 >
                   Privacy Policy
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => onOpenLegalModal('terms')}
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenLegalModal('terms');
+                  }}
                   className="text-slate-300 hover:text-white font-semibold transition-colors text-left"
                 >
                   Terms & Conditions of Use
-                </button>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="text-slate-300 hover:text-white font-semibold transition-colors text-left"
+                >
+                  Contact & Grievance Officer
+                </a>
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={onOpenReport}
                   className="text-red-400 hover:text-red-300 font-semibold transition-colors text-left"
                 >
@@ -135,14 +180,26 @@ export const Footer: React.FC<Props> = ({
               </li>
               <li>
                 <span className="text-slate-400">
-                  {CONTACT.email ? `Grievance: ${CONTACT.email}` : 'Grievances: use Privacy & Account Settings in the app'}
+                  Grievance Email:{' '}
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="text-slate-300 hover:text-white underline underline-offset-2"
+                  >
+                    {supportEmail}
+                  </a>
                 </span>
               </li>
-              {CONTACT.helpline && (
-                <li>
-                  <span className="text-slate-400 tabular-nums">Helpline: {CONTACT.helpline}</span>
-                </li>
-              )}
+              <li>
+                <span className="text-slate-400 tabular-nums">
+                  Helpline:{' '}
+                  <a
+                    href={supportTelHref}
+                    className="text-slate-300 hover:text-white underline underline-offset-2"
+                  >
+                    {supportHelpline}
+                  </a>
+                </span>
+              </li>
             </ul>
           </div>
         </div>
@@ -153,19 +210,33 @@ export const Footer: React.FC<Props> = ({
             © {new Date().getFullYear()} Shramkart India. All rights reserved.
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => onOpenLegalModal('privacy')}
+            <a
+              href="/about"
+              className="hover:text-slate-300 transition-colors"
+            >
+              About
+            </a>
+            <span>·</span>
+            <a
+              href="/privacy"
               className="hover:text-slate-300 transition-colors"
             >
               Privacy Policy
-            </button>
+            </a>
             <span>·</span>
-            <button
-              onClick={() => onOpenLegalModal('terms')}
+            <a
+              href="/terms"
               className="hover:text-slate-300 transition-colors"
             >
               Terms & Conditions
-            </button>
+            </a>
+            <span>·</span>
+            <a
+              href={`mailto:${supportEmail}`}
+              className="hover:text-slate-300 transition-colors"
+            >
+              Contact
+            </a>
           </div>
         </div>
       </div>

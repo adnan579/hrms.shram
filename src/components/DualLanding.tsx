@@ -143,6 +143,43 @@ export const DualLanding: React.FC<Props> = ({
               <div><dt className="text-sm text-slate-500">Cost to workers</dt><dd className="text-2xl font-extrabold text-emerald-700">₹0</dd></div>
               <div><dt className="text-sm text-slate-500">Factories shown</dt><dd className="text-2xl font-extrabold text-slate-950">GSTIN checked</dd></div>
             </dl>
+            <form
+              action="/jobs"
+              method="get"
+              {...({
+                toolname: 'search_manufacturing_jobs',
+                tooldescription:
+                  'Search verified Indian manufacturing and ITI technician jobs on Shramkart by industrial hub, city, state, or listing type',
+              } as Record<string, string>)}
+              className="mt-6 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 max-w-xl"
+            >
+              <label htmlFor="hero-hub-search" className="sr-only">
+                Search jobs by industrial hub, city, or state
+              </label>
+              <input
+                id="hero-hub-search"
+                name="hub"
+                type="search"
+                placeholder="Search hub or state (e.g. Pune, Sanand, Chennai)..."
+                className="flex-1 min-w-44 bg-white px-3 py-2 text-sm text-slate-900 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              <select
+                name="mode"
+                aria-label="Job listing category"
+                defaultValue="jobs"
+                className="bg-white px-2.5 py-2 text-sm font-medium text-slate-700 rounded-lg border border-slate-200"
+              >
+                <option value="jobs">All Jobs</option>
+                <option value="iti">ITI / NCVT Roles</option>
+                <option value="drives">Campus Drives</option>
+              </select>
+              <button
+                type="submit"
+                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
+              >
+                Search Jobs
+              </button>
+            </form>
           </div>
 
           {/* A real listing, the way a worker sees it */}

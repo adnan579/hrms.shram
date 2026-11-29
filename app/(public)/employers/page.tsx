@@ -6,6 +6,9 @@ import { languageForCookie } from '../../../src/utils/routes';
 export const metadata: Metadata = {
   title: 'Hire verified factory talent | Shramkart',
   description: 'Connect directly with verified manufacturing workers and ITI technicians.',
+  alternates: {
+    canonical: '/employers',
+  },
 };
 
 export default async function EmployersPage() {

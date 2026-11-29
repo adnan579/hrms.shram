@@ -9,6 +9,9 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Manufacturing Jobs | Shramkart',
   description: 'Browse verified manufacturing jobs with clear take-home pay and location details.',
+  alternates: {
+    canonical: '/jobs',
+  },
 };
 
 interface JobsPageProps {
@@ -47,7 +50,16 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
           <h1 className="mt-2 text-3xl font-extrabold text-[var(--sk-ink)]">Manufacturing jobs</h1>
           <p className="mt-2 text-body text-[var(--sk-body)]">Open roles with clear take-home pay and location details.</p>
         </header>
-        <form method="get" className="mb-8 flex flex-wrap items-end gap-3 border-y border-[var(--sk-border)] py-4">
+        <form
+          method="get"
+          action="/jobs"
+          {...({
+            toolname: 'search_manufacturing_jobs',
+            tooldescription:
+              'Search verified Indian manufacturing and ITI technician jobs by industrial hub, city, state, or listing type',
+          } as Record<string, string>)}
+          className="mb-8 flex flex-wrap items-end gap-3 border-y border-[var(--sk-border)] py-4"
+        >
           <label className="field-label min-w-48 flex-1">Industrial hub or state
             <input className="field mt-1" name="hub" defaultValue={hub} placeholder="e.g. Pune" />
           </label>

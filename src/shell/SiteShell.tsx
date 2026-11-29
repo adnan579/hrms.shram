@@ -8,6 +8,7 @@ import { Footer } from '../components/Footer';
 import { Dialog } from '../components/ui/Dialog';
 import { AppModals } from './AppModals';
 import { useApp } from './AppProvider';
+import { WebMcpTools } from '../components/WebMcpTools';
 
 /** The header, bottom tab bar, footer, dialogs and toast that every public page shares. Pages render inside `<main>`. */
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -15,6 +16,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { t } = app;
   return (
     <div className="pb-nav flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <WebMcpTools />
       <a href="#main" className="skip-link">
         {t('skipToContent')}
       </a>
